@@ -1,0 +1,4 @@
+Flask>=2.2
+# 以下为可选：缺失时对应探针自动降级，并在 /health 与结果的 degraded 中明示
+Pillow>=9.0        # EXIF/XMP 读取
+c2pa-python>=0.5   # C2PA 验签（最有价值的一层，建议装）

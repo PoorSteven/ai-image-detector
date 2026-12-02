@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 生成图片识别 · Demo</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>AI 生成图片识别</h1>
+  <p class="sub">分层取证 · 三态结论 —— <strong>未发现标识 ≠ 人工创作</strong></p>
+  <span id="health" class="pill pill-mute">探针状态加载中…</span>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="drop" id="drop">
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/heic" multiple hidden>
+      <p><strong>点击或拖入图片</strong> · PNG / JPEG / WebP / HEIC · 单张 ≤ 20MB</p>
+      <p class="mute">不传云端：图片只在本机进程内存里被分析，落库仅存 sha256 与证据。</p>
+    </div>
+    <div class="samples">
+      <span class="mute">没有图？用样例：</span>
+      <button class="chip" data-sample="01_clean_photo.png">真实照片</button>
+      <button class="chip" data-sample="02_sd_webui.png">SD 残留·标识被剥离</button>
+      <button class="chip" data-sample="03_gb_aigc_label.png">国标 AIGC 标识</button>
+      <button class="chip" data-sample="04_c2pa_ai_source.png">C2PA 声明 AI</button>
+      <button class="chip" data-sample="05_editor_only.png">仅 PS 修饰</button>
+      <button class="chip chip-alt" id="gen">生成一张新图</button>
+      <button class="chip chip-shot" id="shot">★ 截图溯源演示</button>
+    </div>
+    <p id="shot-log" class="mute shot-log">截图会把 C2PA / EXIF / AIGC 字段全部销毁，只剩像素。点左侧按钮看系统如何补救。</p>
+  </section>
+
+  <section id="results" class="results"></section>
+
+  <section class="panel">
+    <h2>接口用法</h2>
+    <pre><code># 单张（multipart）
+curl -F "file=@photo.jpg" http://127.0.0.1:5000/api/v1/detect
+
+# 裸二进制
+curl -H "Content-Type: image/png" --data-binary @photo.png \
+     http://127.0.0.1:5000/api/v1/detect
+
+# 批量（最多 10 张）
+curl -F "files=@a.jpg" -F "files=@b.png" http://127.0.0.1:5000/api/v1/detect/batch
+
+# 把已知来源的图入库（截图溯源的前提，只需做一次）
+curl -F "file=@known_ai_image.png" http://127.0.0.1:5000/api/v1/library
+
+# 按 sha256 取回存档（申诉复核）
+curl http://127.0.0.1:5000/api/v1/record/&lt;sha256&gt;
+
+# 探针健康度
+curl http://127.0.0.1:5000/api/v1/health</code></pre>
+    <p class="mute">生产环境请设 <code>AID_API_TOKEN</code>，并在请求头带 <code>X-Api-Token</code>。</p>
+    <p class="mute"><strong>截图问题：</strong>截图会把元数据层整个销毁。解法不是"更强的检测器"，而是
+    <strong>先把已知图入库</strong>（<code>/api/v1/library</code>），再用像素指纹比对溯源。
+    库为空时，截图只能给出"疑似二次导出"，无法定性——这是事实，不该假装能判。</p>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
